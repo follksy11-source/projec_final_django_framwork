@@ -96,4 +96,24 @@ class TicketService extends ApiService {
     );
     return Statistiques.fromJson(handleResponse(response));
   }
+
+  Future<List<Map<String, dynamic>>> getTechniciens() async {
+    final response = await http.get(
+      Uri.parse('${ApiService.baseUrl}/auth/techniciens/'),
+      headers: await headers(),
+    );
+    final data = handleResponse(response);
+
+    // L'API peut retourner soit une liste directe soit un objet paginé
+    List<dynamic> liste;
+    if (data is List) {
+      liste = data;
+    } else if (data is Map && data.containsKey('results')) {
+      liste = data['results'] as List<dynamic>;
+    } else {
+      liste = [];
+    }
+
+    return liste.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
 }

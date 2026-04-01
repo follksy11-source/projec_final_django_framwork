@@ -43,13 +43,9 @@ class TicketViewSet(viewsets.ModelViewSet):
         qs = Ticket.objects.select_related("auteur", "assigne_a").prefetch_related(
             "commentaires", "historique"
         )
-        # Citoyen → seulement ses tickets
         if user.role == "CITOYEN":
             return qs.filter(auteur=user)
-        # Technicien → ses tickets assignés + tous les tickets OUVERT
-        if user.role == "TECHNICIEN":
-            return qs.filter(Q(assigne_a=user) | Q(statut="OUVERT"))
-        # Admin → tout
+        # Technicien ET Admin voient TOUS les tickets
         return qs
 
     def get_serializer_class(self):
